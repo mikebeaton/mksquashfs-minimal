@@ -4,6 +4,8 @@ Create compressed, read-only filesystems directly on ARM64 and x86-64 Linux devi
 
 Our `mksquashfs` 4.7.5 executables are **468 KiB on ARM64** and **467 KiB on x86-64**. That’s about 58% and 56% smaller, respectively, than the corresponding [VHSgunzo static builds](https://github.com/VHSgunzo/squashfs-tools-static/releases/tag/v4.7.5.r2). This lets you keep `mksquashfs` permanently installed on a router but still have about 600 KiB more flash free for applications and updates.
 
+Release numbers follow the upstream SquashFS Tools version, followed by our packaging revision. For example, `4.7.5-1` is our first build of SquashFS Tools 4.7.5, not a prerelease.
+
 ## What’s different from a standard build?
 
 We build [SquashFS Tools 4.7.5](https://github.com/plougher/squashfs-tools/blob/708c59ae80853b0845017c33b42e56061cc546cd/squashfs-tools/Makefile) from unmodified source. The main differences from the upstream defaults are:
