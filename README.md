@@ -2,6 +2,8 @@
 
 Create compressed, read-only filesystems directly on ARM64 and x86-64 Linux devices with limited storage. Each build is a single, statically linked `mksquashfs` executable. You don’t need a package manager or shared libraries on the device.
 
+Our `mksquashfs` 4.7.5 executables are **468 KiB on ARM64** and **467 KiB on x86-64**. That’s about 58% and 56% smaller, respectively, than the corresponding [VHSgunzo static builds](https://github.com/VHSgunzo/squashfs-tools-static/releases/tag/v4.7.5.r2). This lets you keep `mksquashfs` permanently installed on a router but still have about 600 KiB more flash free for applications and updates.
+
 ## What’s different from a standard build?
 
 We build [SquashFS Tools 4.7.5](https://github.com/plougher/squashfs-tools/blob/4.7.5/squashfs-tools/Makefile) from unmodified source. The main differences from the upstream defaults are:
