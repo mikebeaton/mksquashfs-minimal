@@ -6,7 +6,7 @@ Our `mksquashfs` 4.7.5 executables are **468 KiB on ARM64** and **467 KiB on x86
 
 ## What’s different from a standard build?
 
-We build [SquashFS Tools 4.7.5](https://github.com/plougher/squashfs-tools/blob/4.7.5/squashfs-tools/Makefile) from unmodified source. The main differences from the upstream defaults are:
+We build [SquashFS Tools 4.7.5](https://github.com/plougher/squashfs-tools/blob/708c59ae80853b0845017c33b42e56061cc546cd/squashfs-tools/Makefile) from unmodified source. The main differences from the upstream defaults are:
 
 - **XZ compression only.** Upstream defaults to gzip and also supports XZ, LZO, LZ4 and Zstandard. XZ gives good compression at the cost of slower image creation. Leaving out the other compressors keeps the executable small.
 - **One reader by default.** This build uses one reader thread instead of eight to reduce the minimum buffer space needed. To restore upstream defaults add `-small-readers 4 -block-readers 4` to the `mksquashfs` command.
@@ -53,7 +53,9 @@ On an ASUS RT-AX86U running Asuswrt-Merlin, compressing the stock Tailscale 1.10
 
 ## Build and test
 
-The [build script](build.sh) pins the versions of SquashFS Tools, XZ Utils and the Zig compiler and checks each download against a SHA-256 checksum stored in the script. This helps make builds reproducible and mitigates supply-chain risks by preventing the automatic adoption of new upstream releases or the unnoticed substitution of existing ones.
+The [build script](build.sh) pins the Git commits behind the SquashFS Tools and XZ Utils releases. This lets anyone inspect and rebuild from the exact source we used, even if an upstream release tag subsequently changes. Using XZ’s CMake files from Git also avoids running extra build scripts present only in the release archives, where [part of the 2024 XZ backdoor](https://www.openwall.com/lists/oss-security/2024/03/29/4) was introduced.
+
+The script downloads pinned versions of CMake and the Zig compiler, so you don’t need either installed. It checks every download against a SHA-256 checksum stored in the script. This helps make builds reproducible and prevents new or altered upstream files from silently entering a build.
 
 Run `./build.sh arm64` or `./build.sh x86_64` on ARM64 or x86-64 Linux or macOS with Bash, curl, GNU Make, tar with gzip and XZ support, and `sha256sum` or `shasum`. The script writes the Linux executable, checksum and source archive to `dist/`. Nothing is installed system-wide.
 
