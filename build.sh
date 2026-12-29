@@ -40,8 +40,6 @@ tar xf zig.tar.xz
 mv "zig-$host-$zig" zig
 export PATH="$work/zig:$PATH" ZIG_LOCAL_CACHE_DIR="$work/cache" ZIG_GLOBAL_CACHE_DIR="$work/global-cache"
 export CC="zig cc -target $target -mcpu=baseline" AR='zig ar' RANLIB='zig ranlib'
-# Zig's default for out-of-line ARM64 atomics differs between Linux and macOS.
-if [[ $arch == arm64 ]]; then CC+=' -mno-outline-atomics'; fi
 export CFLAGS='-Os -ffunction-sections -fdata-sections'
 tar xzf "xz-$xz.tar.gz"
 mkdir xz-build
@@ -53,6 +51,9 @@ NM=nm STRIP=false "../xz-$xz/configure" --build="$build" --host="$target" --pref
 make -j4 -C src/liblzma install
 cd "$work"
 tar xzf "squashfs-tools-$squashfs.tar.gz"
+# Pass the feature directly to Clang: Zig 0.14.1's -mno-outline-atomics
+# still produces out-of-line calls in reader.c on an ARM64 Linux host.
+if [[ $arch == arm64 ]]; then CFLAGS+=' -Xclang -target-feature -Xclang -outline-atomics'; fi
 make -j4 -C "squashfs-tools-$squashfs/squashfs-tools" mksquashfs \
     CC="$CC" EXTRA_CFLAGS="-std=gnu99 -I$work/prefix/include" \
     EXTRA_LDFLAGS="-static -Wl,--gc-sections -s -L$work/prefix/lib" \
