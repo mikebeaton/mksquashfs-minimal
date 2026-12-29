@@ -40,6 +40,8 @@ tar xf zig.tar.xz
 mv "zig-$host-$zig" zig
 export PATH="$work/zig:$PATH" ZIG_LOCAL_CACHE_DIR="$work/cache" ZIG_GLOBAL_CACHE_DIR="$work/global-cache"
 export CC="zig cc -target $target -mcpu=baseline" AR='zig ar' RANLIB='zig ranlib'
+# Zig's default for out-of-line ARM64 atomics differs between Linux and macOS.
+if [[ $arch == arm64 ]]; then CC+=' -mno-outline-atomics'; fi
 export CFLAGS='-Os -ffunction-sections -fdata-sections'
 tar xzf "xz-$xz.tar.gz"
 mkdir xz-build
