@@ -1,6 +1,14 @@
 # mksquashfs-minimal
 
-Create compressed, read-only filesystems on ARM64 and x86-64 Linux devices without installing a package manager or shared libraries. This is a static build of [mksquashfs](https://github.com/plougher/squashfs-tools) with XZ compression only, a single reader and no extended attributes.
+Create compressed, read-only filesystems directly on ARM64 and x86-64 Linux devices with limited storage. Each build is a single, statically linked `mksquashfs` executable. You don’t need a package manager or shared libraries on the device.
+
+## What’s different from a standard build?
+
+We build [SquashFS Tools 4.7.5](https://github.com/plougher/squashfs-tools/blob/4.7.5/squashfs-tools/Makefile) from unmodified source. The main differences from the upstream defaults are:
+
+- **XZ compression only.** Upstream defaults to gzip and also supports XZ, LZO, LZ4 and Zstandard. XZ gives good compression at the cost of slower image creation. Leaving out the other compressors keeps the executable small.
+- **One reader by default.** This build uses one reader thread instead of eight to reduce the minimum buffer space needed. To restore upstream defaults add `-small-readers 4 -block-readers 4` to the `mksquashfs` command.
+- **No extended attributes.** Like upstream, this build preserves file contents, ownership, Unix permissions and modification times. To keep the executable small, it omits the code that stores extended attributes. Use the standard build if you need to preserve file capabilities, SELinux labels or user-defined attributes.
 
 ## Run on Linux
 
