@@ -51,7 +51,9 @@ On an ASUS RT-AX86U running Asuswrt-Merlin, compressing the stock Tailscale 1.10
 
 ## Build and test
 
-Run `./build.sh arm64` or `./build.sh x86_64` on ARM64 or x86-64 Linux or macOS with Bash, curl, GNU Make, tar with gzip and XZ support, and `sha256sum` or `shasum`. The script downloads and verifies SquashFS Tools, XZ Utils and Zig, then writes the selected Linux executable, checksum and source archive to `dist/`. Nothing is installed system-wide.
+The [build script](build.sh) pins the versions of SquashFS Tools, XZ Utils and the Zig compiler and checks each download against a SHA-256 checksum stored in the script. This helps make builds reproducible and mitigates supply-chain risks by preventing the automatic adoption of new upstream releases or the unnoticed substitution of existing ones.
+
+Run `./build.sh arm64` or `./build.sh x86_64` on ARM64 or x86-64 Linux or macOS with Bash, curl, GNU Make, tar with gzip and XZ support, and `sha256sum` or `shasum`. The script writes the Linux executable, checksum and source archive to `dist/`. Nothing is installed system-wide.
 
 To build for the current CPU, run `./build.sh` without an argument. Test that build with `./test.sh` on Linux with `readelf` and `unsquashfs` (Ubuntu packages `binutils` and `squashfs-tools`). CI builds twice on each architecture, compares the executables from the two builds, then checks that both architectures produce the same filesystem image from identical input.
 
