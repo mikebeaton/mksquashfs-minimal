@@ -1,0 +1,52 @@
+# mksquashfs-minimal
+
+Create compressed, read-only filesystems on ARM64 and x86-64 Linux devices without installing a package manager or shared libraries. This is a static build of [mksquashfs](https://github.com/plougher/squashfs-tools) with XZ compression only, a single reader and no extended attributes.
+
+## Run on Linux
+
+Run `uname -m` on the device where you want to create images. Download the matching pair of files from the [latest release](https://github.com/mikebeaton/mksquashfs-minimal/releases/latest):
+
+| `uname -m` | Executable | Checksum |
+|---|---|---|
+| `aarch64` | `mksquashfs-arm64` | `mksquashfs-arm64.sha256` |
+| `x86_64` | `mksquashfs-x86_64` | `mksquashfs-x86_64.sha256` |
+
+In the download directory, check the file and make it executable. The examples use `arm64`; substitute `x86_64` for Intel and AMD machines.
+
+```sh
+sha256sum -c mksquashfs-arm64.sha256 && chmod +x mksquashfs-arm64
+```
+
+If your router has OpenSSL but not `sha256sum`, compare `openssl dgst -sha256 mksquashfs-arm64` with the checksum file before running `chmod +x mksquashfs-arm64`. The checksum detects a damaged download. For automated installs, pin the expected checksum independently.
+
+Replace `myprogram` below with the name of an executable in the current directory. This creates `myprogram.sqfs` without changing the original. Choose a new output filename: `-noappend` overwrites an existing image.
+
+```sh
+./mksquashfs-arm64 myprogram myprogram.sqfs -comp xz -b 128K -processors 1 -mem 16M -noappend
+```
+
+To run the program directly from the image, you need root access, loop devices and a kernel with XZ-compressed SquashFS support. Only mount images you trust. As root, use an empty mount point:
+
+```sh
+mkdir /tmp/myprogram
+mount -t squashfs -o loop,ro,nodev,nosuid myprogram.sqfs /tmp/myprogram
+/tmp/myprogram/myprogram
+umount /tmp/myprogram
+rmdir /tmp/myprogram
+```
+
+Stop the program before unmounting. Linux decompresses blocks as needed and can reclaim cached data when memory is tight.
+
+## Resource use
+
+On an ASUS RT-AX86U running Asuswrt-Merlin, compressing the stock Tailscale 1.106.6 ARM64 daemon took 31 seconds and reduced 39.65 MiB to 18.17 MiB. We used the settings above plus `-no-fragments`. The compressor used about 18 MiB of RAM at peak. `-mem` sets the cache budget, not a process limit. Allow extra RAM for any input or output stored on a RAM filesystem.
+
+## Build and test
+
+Run `./build.sh arm64` or `./build.sh x86_64` on ARM64 or x86-64 Linux or macOS with Bash, curl, GNU Make, tar with gzip and XZ support, and `sha256sum` or `shasum`. The script downloads and verifies SquashFS Tools, XZ Utils and Zig, then writes the selected Linux executable, checksum and source archive to `dist/`. Nothing is installed system-wide.
+
+To build for the current CPU, run `./build.sh` without an argument. Test that build with `./test.sh` on Linux with `readelf` and `unsquashfs` (Ubuntu packages `binutils` and `squashfs-tools`). CI builds twice on each architecture, compares the executables from the two builds, then checks that both architectures produce the same filesystem image from identical input.
+
+## Source and licensing
+
+The build scripts and executables are distributed under the [GNU GPL, version 2 or later](LICENSE). Both builds use upstream SquashFS Tools, [liblzma](https://tukaani.org/xz/) (0BSD), [musl](https://musl.libc.org/) and the [Zig](https://ziglang.org/) compiler runtime (MIT). Each release includes `source.tar.gz` with the build scripts, upstream source archives, runtime sources and licence notices.
