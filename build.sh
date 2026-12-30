@@ -8,10 +8,13 @@ squashfs=708c59ae80853b0845017c33b42e56061cc546cd # 4.7.5
 xz=4ff438ec456af147cd881dc2e168c7d555ef5b51 # 5.8.5
 zig=0.14.1
 cmake=4.5.2
+abi=musl
+mcpu=baseline
 case ${1:-$(uname -m)} in
+    armv7|armv7l) arch=armv7; cpu=arm; abi=musleabi; mcpu=generic+v7a;;
     arm64|aarch64) arch=arm64; cpu=aarch64;;
     x86_64) arch=x86_64; cpu=x86_64;;
-    *) echo 'Usage: ./build.sh [arm64|x86_64]' >&2; exit 1;;
+    *) echo 'Usage: ./build.sh [armv7|arm64|x86_64]' >&2; exit 1;;
 esac
 case $(uname -m):$(uname -s) in
     arm64:Darwin) host=aarch64-macos
@@ -56,7 +59,7 @@ mv "zig-$host-$zig" zig
 export PATH="$work/zig:$PATH" ZIG_LOCAL_CACHE_DIR="$work/cache" ZIG_GLOBAL_CACHE_DIR="$work/global-cache"
 # Restrict Clang's GCC search to Zig's tree. Detecting host GCC >= 9.3.1
 # enables outlined ARM64 atomics, making the binary host-dependent.
-export CC="zig cc -target $cpu-linux-musl -mcpu=baseline --gcc-toolchain=$work/zig"
+export CC="zig cc -target $cpu-linux-$abi -mcpu=$mcpu --gcc-toolchain=$work/zig"
 export CFLAGS='-Os -ffunction-sections -fdata-sections'
 
 # CMake expects executable paths for ar and ranlib, not Zig subcommands.
@@ -87,7 +90,7 @@ make -j4 -C "squashfs-tools-$squashfs/squashfs-tools" mksquashfs \
 cp "$repo"/{build.sh,test.sh,LICENSE,README.md} .
 COPYFILE_DISABLE=1 tar czf source.tar.gz build.sh test.sh LICENSE README.md "squashfs-tools-$squashfs.tar.gz" \
     "xz-$xz.tar.gz" zig/LICENSE zig/lib/{compiler_rt,compiler_rt.zig,std,include,libc/musl} \
-    zig/lib/libc/include/{generic-musl,aarch64-linux-musl,aarch64-linux-any,x86_64-linux-musl,x86-linux-any,any-linux-any}
+    zig/lib/libc/include/{generic-musl,arm-linux-musl,arm-linux-any,aarch64-linux-musl,aarch64-linux-any,x86_64-linux-musl,x86-linux-any,any-linux-any}
 mkdir -p "$repo/dist"
 cp "squashfs-tools-$squashfs/squashfs-tools/mksquashfs" "$repo/dist/mksquashfs-$arch"
 cp source.tar.gz "$repo/dist/"

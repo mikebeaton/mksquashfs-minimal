@@ -1,8 +1,8 @@
 # mksquashfs-minimal
 
-Create compressed, read-only filesystems directly on ARM64 and x86-64 Linux devices with limited storage. Each build is a single, statically linked `mksquashfs` executable. You don’t need a package manager or shared libraries on the device.
+Create compressed, read-only filesystems directly on ARMv7, ARM64 and x86-64 Linux devices with limited storage. Each build is a single, statically linked `mksquashfs` executable. You don’t need a package manager or shared libraries on the device.
 
-Our `mksquashfs` 4.7.5 executables are **468 KiB on ARM64** and **467 KiB on x86-64**. That’s about 58% and 56% smaller, respectively, than the corresponding [VHSgunzo static builds](https://github.com/VHSgunzo/squashfs-tools-static/releases/tag/v4.7.5.r2). This lets you keep `mksquashfs` permanently installed on a router but still have about 600 KiB more flash free for applications and updates.
+Our `mksquashfs` 4.7.5 executables are **472 KiB on ARMv7**, **468 KiB on ARM64** and **467 KiB on x86-64**. The ARM64 and x86-64 builds are about 58% and 56% smaller, respectively, than the corresponding [VHSgunzo static builds](https://github.com/VHSgunzo/squashfs-tools-static/releases/tag/v4.7.5.r2). This lets you keep `mksquashfs` permanently installed on a router but still have about 600 KiB more flash free for applications and updates.
 
 Release numbers follow the upstream SquashFS Tools version, followed by our packaging revision. For example, `4.7.5-1` is our first build of SquashFS Tools 4.7.5, not a prerelease.
 
@@ -20,10 +20,11 @@ Run `uname -m` on the device where you want to create images. Download the match
 
 | `uname -m` | Executable | Checksum |
 |---|---|---|
+| `armv7l` | `mksquashfs-armv7` | `mksquashfs-armv7.sha256` |
 | `aarch64` | `mksquashfs-arm64` | `mksquashfs-arm64.sha256` |
 | `x86_64` | `mksquashfs-x86_64` | `mksquashfs-x86_64.sha256` |
 
-In the download directory, check the file and make it executable. The examples use `arm64`; substitute `x86_64` for Intel and AMD machines.
+In the download directory, check the file and make it executable. The examples use `arm64`; substitute `armv7` for 32-bit ARMv7 or `x86_64` for Intel and AMD machines.
 
 ```sh
 sha256sum -c mksquashfs-arm64.sha256 && chmod +x mksquashfs-arm64
@@ -59,10 +60,10 @@ The [build script](build.sh) pins the Git commits behind the SquashFS Tools and 
 
 The script downloads pinned versions of CMake and the Zig compiler, so you don’t need either installed. It checks every download against a SHA-256 checksum stored in the script. This helps make builds reproducible and prevents new or altered upstream files from silently entering a build.
 
-Run `./build.sh arm64` or `./build.sh x86_64` on ARM64 or x86-64 Linux or macOS with Bash, curl, GNU Make, tar with gzip and XZ support, and `sha256sum` or `shasum`. The script writes the Linux executable, checksum and source archive to `dist/`. Nothing is installed system-wide.
+Run `./build.sh armv7`, `./build.sh arm64` or `./build.sh x86_64` on ARM64 or x86-64 Linux or macOS with Bash, curl, GNU Make, tar with gzip and XZ support, and `sha256sum` or `shasum`. The script writes the Linux executable, checksum and source archive to `dist/`. Nothing is installed system-wide.
 
-To build for the current CPU, run `./build.sh` without an argument. Test that build with `./test.sh` on Linux with `readelf` and `unsquashfs` (Ubuntu packages `binutils` and `squashfs-tools`). CI builds twice on each architecture, compares the executables from the two builds, then checks that both architectures produce the same filesystem image from identical input.
+To build for the current CPU, run `./build.sh` without an argument. Test that build with `./test.sh` on Linux with `readelf` and `unsquashfs` (Ubuntu packages `binutils` and `squashfs-tools`). CI builds each target twice, compares the executables from the two builds, then checks that all three architectures produce the same filesystem image from identical input. It runs `./test.sh armv7` with `qemu-arm` (Ubuntu package `qemu-user`) on x86-64.
 
 ## Source and licensing
 
-The build scripts and executables are distributed under the [GNU GPL, version 2 or later](LICENSE). Both builds use upstream SquashFS Tools, [liblzma](https://tukaani.org/xz/) (0BSD), [musl](https://musl.libc.org/) and the [Zig](https://ziglang.org/) compiler runtime (MIT). Each release includes `source.tar.gz` with the build scripts, upstream source archives, runtime sources and licence notices.
+The build scripts and executables are distributed under the [GNU GPL, version 2 or later](LICENSE). All builds use upstream SquashFS Tools, [liblzma](https://tukaani.org/xz/) (0BSD), [musl](https://musl.libc.org/) and the [Zig](https://ziglang.org/) compiler runtime (MIT). Each release includes `source.tar.gz` with the build scripts, upstream source archives, runtime sources and licence notices.
